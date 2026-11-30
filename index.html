@@ -63,13 +63,10 @@
   .nav-item { font-size: 19.5px; }
 
   /* ============ 手機版排版修正 (< 768px) ============ */
-  @media (max-width: 767px) {
-    /* Bug 1：導覽列爆版修正 — 強制單行水平捲動，不換行 */
-    nav {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
+/* 確保沒有權限的按鈕在任何裝置都絕對不會顯示 */
+  #activitySysLink.hidden {
+    display: none !important;
+  }
     /* 手機版隱藏「分類母選單」按鈕（入學管道／各科系亮點／費用相關／各種補助／交通），
        避免 w-full 造成版面被撐開；子項目改為直接全部平鋪顯示 */
     .nav-toggle {
@@ -135,11 +132,17 @@
 <div id="appRoot">
 <div class="flex flex-col md:flex-row min-h-screen">
 
+ <!-- 手機版選單展開時的背景遮罩 -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden"></div>
+
   <!-- ============ 側邊選單 Sidebar ============ -->
-  <aside class="w-full md:w-64 md:fixed md:inset-y-0 md:left-0 bg-navy text-white flex flex-col z-20">
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-navy text-white flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out">
 
     <!-- 品牌識別區：仿照品牌色票卡片的校徽 + 中英文校名排版 -->
-    <div class="px-6 py-6 border-b border-navylight">
+    <div class="px-6 py-6 border-b border-navylight relative">
+      <button id="closeSidebarBtn" type="button" aria-label="關閉選單" class="md:hidden absolute top-4 right-4 text-white/70 hover:text-white p-1">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
       <div class="flex items-center gap-3 mb-4">
         <img src="logo.png" alt="大明高級中學校徽" class="w-11 h-11 object-contain shrink-0" />
         <p class="text-[10px] tracking-widest text-gold/90">內部使用・請勿外流</p>
@@ -149,7 +152,7 @@
       <p class="text-xs text-white/70 mt-2">招生工作手冊</p>
     </div>
 
-   <nav class="flex md:flex-col overflow-x-auto md:overflow-x-visible md:overflow-y-auto">
+    <nav class="flex-1 flex flex-col overflow-y-auto">
       <button data-target="activity-cal" data-accent="#D4A017" class="nav-item shrink-0 md:shrink flex items-center gap-2 text-left whitespace-nowrap md:whitespace-normal px-4 md:px-6 py-3 text-sm text-white/80 border-l-4 border-transparent hover:bg-navylight hover:text-white transition-colors">
         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         <span class="flex-1 text-base font-bold">活動行事曆</span>
@@ -288,9 +291,12 @@
   </aside>  <!-- ============ 主內容區 ============ -->
   <div id="contentArea" class="md:ml-64 flex-1 flex flex-col min-w-0">
 
-    <!-- 上方搜尋列 -->
-    <header class="sticky top-0 z-10 bg-ivory/95 backdrop-blur border-b border-paperline px-6 md:px-10 py-4">
-      <div class="flex items-start justify-between gap-4">
+   <!-- 上方搜尋列 -->
+    <header class="sticky top-0 z-10 bg-ivory/95 backdrop-blur border-b border-paperline px-4 md:px-10 py-3 md:py-4">
+      <div class="flex items-start justify-between gap-3 md:gap-4">
+        <button id="mobileMenuBtn" type="button" aria-label="開啟選單" class="md:hidden shrink-0 p-2 rounded border border-paperline bg-white text-navy hover:bg-ivory mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
         <div class="flex-1 max-w-2xl">
           <label for="searchInput" class="sr-only">搜尋手冊內容</label>
           <div class="relative">
@@ -2423,11 +2429,31 @@
     searchHint.classList.add('hidden');
   }
 
+// 手機版左側選單開合控制
+  const sidebar         = document.getElementById('sidebar');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  const mobileMenuBtn   = document.getElementById('mobileMenuBtn');
+  const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+
+  function openSidebar() {
+    if (!sidebar) return;
+    sidebar.classList.remove('-translate-x-full');
+    if (sidebarBackdrop) sidebarBackdrop.classList.remove('hidden');
+  }
+  function closeSidebar() {
+    if (!sidebar) return;
+    sidebar.classList.add('-translate-x-full');
+    if (sidebarBackdrop) sidebarBackdrop.classList.add('hidden');
+  }
+
+  if (mobileMenuBtn)   mobileMenuBtn.addEventListener('click', openSidebar);
+  if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', closeSidebar);
+  if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeSidebar);
+
   // 點擊側邊選單
   navItems.forEach(item => {
     item.addEventListener('click', () => {
-      // 外部連結（例如「招生宣導輪值系統」）沒有 data-target，
-      // 直接讓瀏覽器原生行為（target="_blank" 開新分頁）處理，不執行內部切換區塊邏輯
+      if (window.innerWidth < 768) closeSidebar(); // 手機版點完項目自動收合選單
       if (!item.dataset.target) return;
       searchInput.value = '';
       resetSearchItems();
