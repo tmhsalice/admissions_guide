@@ -59,32 +59,17 @@
   #contentArea .text-\[11px\] { font-size: 12.5px; }
   #contentArea .text-\[13px\] { font-size: 16.5px; }
 
-  /* 左側選單字級放大 */
-  .nav-item { font-size: 19.5px; }
-
-  /* ============ 手機版排版修正 (< 768px) ============ */
 /* 確保沒有權限的按鈕在任何裝置都絕對不會顯示 */
   #activitySysLink.hidden {
     display: none !important;
   }
-    /* 手機版隱藏「分類母選單」按鈕（入學管道／各科系亮點／費用相關／各種補助／交通），
-       避免 w-full 造成版面被撐開；子項目改為直接全部平鋪顯示 */
-    .nav-toggle {
-      display: none !important;
-    }
-    /* 子項目即使在桌機版被收合（.hidden），手機版仍強制顯示，維持可全部左右滑動瀏覽 */
-    .nav-item.hidden {
-      display: block !important;
-    }
-    /* 縮小手機版導覽項目的內邊距與字級，避免文字互相遮擋、擠成多列 */
-    .nav-item {
-      font-size: 13px !important;
-      padding-left: 10px !important;
-      padding-right: 10px !important;
-      padding-top: 8px !important;
-      padding-bottom: 8px !important;
-      flex-shrink: 0;
-    }
+
+  /* 左側選單字級放大（同時適用電腦版與手機抽屜選單） */
+  #sidebar .nav-item {
+    font-size: 17.5px !important;
+  }
+  #sidebar .nav-toggle {
+    font-size: 13px !important;
   }
 
   /* Bug 2：表格在手機上被壓縮錯亂 — 確保表格有最小寬度並可水平捲動（外層容器已加 overflow-x-auto） */
