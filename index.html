@@ -277,7 +277,7 @@
   <div id="contentArea" class="md:ml-64 flex-1 flex flex-col min-w-0">
 
    <!-- 上方搜尋列 -->
-    <header class="sticky top-0 z-10 bg-ivory/95 backdrop-blur border-b border-paperline px-4 md:px-10 py-3 md:py-4">
+    <header class="sticky top-0 z-10 bg-ivory/95 backdrop-blur border-b border-paperline px-4 md:px-10 py-3 md:py-2">
       <div class="flex items-start justify-between gap-3 md:gap-4">
         <button id="mobileMenuBtn" type="button" aria-label="開啟選單" class="md:hidden shrink-0 p-2 rounded border border-paperline bg-white text-navy hover:bg-ivory mt-0.5">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -293,7 +293,7 @@
               id="searchInput"
               type="text"
               placeholder="輸入關鍵字搜尋整份手冊，例如：獎學金、報到、宿舍..."
-              class="w-full rounded border border-paperline bg-white pl-10 pr-4 py-2.5 text-sm text-charcoal placeholder:text-warmgray/70 focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold"
+              class="w-full rounded border border-paperline bg-white pl-10 pr-4 py-1.5 text-sm text-charcoal placeholder:text-warmgray/70 focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold"
             />
           </div>
           <p id="searchHint" class="hidden mt-2 text-xs text-warmgray">搜尋模式中：目前顯示所有章節中符合關鍵字的內容。清空搜尋框可回到原本選單瀏覽方式。</p>
@@ -304,7 +304,7 @@
       </div>
     </header>
 
-    <main class="flex-1 px-6 md:px-10 py-8">
+    <main class="flex-1 px-6 md:px-10 py-4">
 
       <p id="noResults" class="hidden text-sm text-warmgray bg-white border border-paperline rounded p-4 max-w-2xl">
         找不到符合關鍵字的內容，請換個關鍵字再試一次。
@@ -414,11 +414,15 @@
       </section>
 <!-- ============ 活動行事曆 ============ -->
       <section data-section="activity-cal" class="max-w-6xl" style="display:none">
-        <div class="mb-6">
-          <p class="text-[11px] tracking-widest text-gold uppercase mb-2">TA-MING ADMISSIONS</p>
-          <h2 class="font-serif text-3xl md:text-4xl font-bold text-navy mb-2">活動行事曆</h2>
-          <p class="text-warmgray text-sm leading-relaxed">與「招生活動管理系統」即時同步，點擊任一活動可查看詳細時間、地點與參與名單。</p>
+      <section data-section="activity-cal" class="max-w-6xl" style="display:none">
+        <div class="mb-3 flex flex-wrap items-baseline gap-3">
+          <h2 class="font-serif text-2xl font-bold text-navy">活動行事曆</h2>
+          <p class="text-warmgray text-xs">與「招生活動管理系統」即時同步，點擊任一活動可查看詳細時間、地點與參與名單。</p>
         </div>
+        <iframe class="dm-activity-frame w-full border-0 bg-transparent"
+          data-src="https://tmhsalice.github.io/admissions_activity/?embed=cal"
+          style="height:760px"></iframe>
+      </section>
         <iframe class="dm-activity-frame w-full border-0 bg-transparent"
           data-src="https://tmhsalice.github.io/admissions_activity/?embed=cal"
           style="height:820px"></iframe>
