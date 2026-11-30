@@ -438,12 +438,16 @@
             </li>
             <li class="border-b border-paperline/70 pb-2">
               <span class="block mb-1.5">各系所目標人數</span>
-              <span class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-warmgray text-xs">
+             <span class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-warmgray text-xs">
                 <span class="bg-ivory border border-paperline/70 rounded px-2 py-1.5 text-center">國中部<br/><span class="text-navy font-medium text-sm">135</span> 人</span>
                 <span class="bg-ivory border border-paperline/70 rounded px-2 py-1.5 text-center">高中部<br/><span class="text-navy font-medium text-sm">90</span> 人</span>
                 <span class="bg-ivory border border-paperline/70 rounded px-2 py-1.5 text-center">多媒體科<br/><span class="text-navy font-medium text-sm">90</span> 人</span>
                 <span class="bg-ivory border border-paperline/70 rounded px-2 py-1.5 text-center">美工科<br/><span class="text-navy font-medium text-sm">90</span> 人</span>
-                <span class="bg-ivory border border-paperline/70 rounded px-2 py-1.5 text-center">廣設科<br/><span class="text-navy font-medium text-sm">90</span> 人</span>
+                <span class="bg-ivory border border-paperline/70 rounded px-2 py-1.5 text-center">廣設科<br/><span class="text-navy font-medium text-sm">45</span> 人</span>
+               <span class="relative bg-ivory border border-paperline/70 rounded px-2 py-1.5 text-center">
+  <span class="absolute -top-2 -right-1.5 bg-[#FF2442] text-white text-[10px] font-bold leading-none px-1.5 py-0.5 rounded-full shadow-sm">NEW</span>
+  室設科<br/><span class="text-navy font-medium text-sm">45</span> 人
+</span>
               </span>
             </li>
             <li class="flex justify-between">
@@ -2359,7 +2363,7 @@
   const searchInput = document.getElementById('searchInput');
   const searchHint  = document.getElementById('searchHint');
   const noResultsEl = document.getElementById('noResults');
-  let activeSection = 'goals'; // 預設開啟的章節
+  let activeSection = 'activity-cal'; // 預設開啟的章節
 
   // 側邊選單目前選中樣式：邊框顏色取自每個按鈕的 data-accent（呼應該章節的識別色）
   function setActiveNav(id) {
