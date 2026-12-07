@@ -2617,7 +2617,62 @@ btn.disabled = false;
       }
     });
   }
+// ---- 唯讀活動詳情彈窗控制 ----
+const roModal = document.getElementById('readonlyActivityModal');
+const closeRoModalBtn = document.getElementById('closeReadonlyActivityModal');
 
+function formatPeopleList(val) {
+  if (Array.isArray(val)) return val.filter(Boolean).join('、') || '無';
+  if (typeof val === 'string' && val.trim()) return val.trim();
+  return '無';
+}
+
+function countPeople(val) {
+  if (Array.isArray(val)) return val.filter(Boolean).length;
+  if (typeof val === 'string' && val.trim()) {
+    return val.split(/[、,，\s]+/).filter(Boolean).length;
+  }
+  return 0;
+}
+
+function showReadonlyActivity(act) {
+  if (!act || !roModal) return;
+  const expectedCount = countPeople(act.expected);
+  const actualCount = countPeople(act.actual);
+
+  document.getElementById('roActBadge').textContent = act.category || act.type || '招生活動';
+  document.getElementById('roActTitle').textContent = act.title || act.name || '';
+  document.getElementById('roActDate').textContent = act.date || '';
+  document.getElementById('roActLocation').textContent = act.location || act.place || '';
+  document.getElementById('roActStaff').textContent = formatPeopleList(act.staff || act.members);
+  document.getElementById('roActSummary').textContent =
+    '預計參與 ' + expectedCount + ' 人｜實際出席 ' + actualCount + ' 人';
+  document.getElementById('roActExpected').textContent = formatPeopleList(act.expected);
+  document.getElementById('roActActual').textContent = formatPeopleList(act.actual);
+
+  roModal.classList.remove('hidden');
+  roModal.classList.add('flex');
+}
+
+if (closeRoModalBtn) {
+  closeRoModalBtn.addEventListener('click', function () {
+    roModal.classList.add('hidden');
+    roModal.classList.remove('flex');
+  });
+}
+
+window.addEventListener('message', function (e) {
+  if (!e.data) return;
+  if (e.data.type === 'dmActivityHeight') {
+    document.querySelectorAll('iframe.dm-activity-frame').forEach(function (fr) {
+      if (fr.contentWindow === e.source) {
+        fr.style.height = Math.max(560, e.data.height + 24) + 'px';
+      }
+    });
+  } else if (e.data.type === 'openActivityDetail' || e.data.type === 'dmActivityDetail') {
+    showReadonlyActivity(e.data.activity || e.data.payload || e.data);
+  }
+});
 </script>
 
 <!-- 唯讀活動詳情彈窗 -->
@@ -2648,5 +2703,4 @@ btn.disabled = false;
 
 </body>
 </html>
-</body>
-</html>
+
