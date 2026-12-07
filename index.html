@@ -2612,6 +2612,41 @@
   }
 
 </script>
+btn.disabled = false;
+        btn.textContent = '送出回報';
+      }
+    });
+  }
 
+</script>
+
+<!-- 唯讀活動詳情彈窗 -->
+<div id="readonlyActivityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg p-6 text-charcoal">
+    <span id="roActBadge" class="inline-block text-xs font-medium px-2.5 py-0.5 rounded bg-forest text-white mb-2"></span>
+    <h3 id="roActTitle" class="text-xl font-bold text-charcoal mb-3"></h3>
+    <div class="space-y-1.5 text-sm text-charcoal mb-3">
+      <p>📅 <span id="roActDate"></span></p>
+      <p>📍 <span id="roActLocation"></span></p>
+      <p>👥 <span id="roActStaff"></span></p>
+    </div>
+    <p id="roActSummary" class="text-xs text-warmgray pb-3 mb-3 border-b border-paperline"></p>
+    <div class="mb-4">
+      <p class="text-sm font-bold mb-1">預計參與名單</p>
+      <p id="roActExpected" class="text-sm text-charcoal"></p>
+    </div>
+    <div class="mb-6">
+      <p class="text-sm font-bold mb-1">實際出席名單（計入統計）</p>
+      <p id="roActActual" class="text-sm text-charcoal"></p>
+    </div>
+    <button type="button" id="closeReadonlyActivityModal"
+      class="bg-navy text-white text-sm font-medium px-5 py-2 rounded hover:bg-navylight transition-colors">
+      關閉
+    </button>
+  </div>
+</div>
+
+</body>
+</html>
 </body>
 </html>
