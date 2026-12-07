@@ -2627,9 +2627,10 @@ function formatPeopleList(val) {
   return '無';
 }
 
-function countPeople(val) {
+function countPeople(val, fallbackCount) {
+  if (typeof fallbackCount === 'number') return fallbackCount;
   if (Array.isArray(val)) return val.filter(Boolean).length;
-  if (typeof val === 'string' && val.trim()) {
+  if (typeof val === 'string' && val.trim() && val.trim() !== '無') {
     return val.split(/[、,，\s]+/).filter(Boolean).length;
   }
   return 0;
@@ -2637,8 +2638,8 @@ function countPeople(val) {
 
 function showReadonlyActivity(act) {
   if (!act || !roModal) return;
-  const expectedCount = countPeople(act.expected);
-  const actualCount = countPeople(act.actual);
+  const expectedCount = countPeople(act.expected, act.expectedCount);
+  const actualCount = countPeople(act.actual, act.actualCount);
 
   document.getElementById('roActBadge').textContent = act.category || act.type || '招生活動';
   document.getElementById('roActTitle').textContent = act.title || act.name || '';
@@ -2652,13 +2653,6 @@ function showReadonlyActivity(act) {
 
   roModal.classList.remove('hidden');
   roModal.classList.add('flex');
-}
-
-if (closeRoModalBtn) {
-  closeRoModalBtn.addEventListener('click', function () {
-    roModal.classList.add('hidden');
-    roModal.classList.remove('flex');
-  });
 }
 
 window.addEventListener('message', function (e) {
