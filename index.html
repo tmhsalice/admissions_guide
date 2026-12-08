@@ -2604,22 +2604,62 @@
         status.textContent = '送出失敗，請確認網路連線後再試一次。（' + err.message + '）';
         status.classList.remove('hidden');
         status.classList.add('text-burgundy');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '送出回報';
-      }
-    });
-  }
+     <!-- 唯讀活動詳情彈窗 -->
+<div id="readonlyActivityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg p-6 text-charcoal max-h-[86vh] overflow-y-auto">
+    <span id="roActBadge" class="inline-block text-xs font-medium px-2.5 py-0.5 rounded text-white mb-2" style="background:#6B7280"></span>
+    <h3 id="roActTitle" class="text-xl font-bold text-charcoal mb-3"></h3>
+    <div class="space-y-1.5 text-sm text-charcoal mb-3">
+      <p>📅 <span id="roActDate"></span></p>
+      <p>📍 <span id="roActLocation"></span></p>
+      <p>📝 <span id="roActNote"></span></p>
+    </div>
+    <p id="roActSummary" class="text-xs text-warmgray pb-3 mb-3 border-b border-paperline"></p>
+    <div class="mb-4">
+      <p class="text-sm font-bold mb-1">預計參與名單</p>
+      <p id="roActExpected" class="text-sm text-charcoal"></p>
+    </div>
+    <div class="mb-6">
+      <p class="text-sm font-bold mb-1">實際出席名單（計入統計）</p>
+      <p id="roActActual" class="text-sm text-charcoal"></p>
+    </div>
+    <button type="button" id="closeReadonlyActivityModal"
+      class="bg-navy text-white text-sm font-medium px-5 py-2 rounded hover:bg-navylight transition-colors">
+      關閉
+    </button>
+  </div>
+</div>
 
-</script>
-btn.disabled = false;
-        btn.textContent = '送出回報';
-      }
-    });
-  }
+<script>
 // ---- 唯讀活動詳情彈窗控制 ----
+const RO_CAT_COLORS = {
+  '說明會': '#02257F',
+  '入班宣導': '#2F8F45',
+  '博覽會': '#D4A017',
+  '入校參訪': '#7C3AED',
+  '活動設攤': '#9E2A2F',
+  '營隊體驗課程': '#258DC4',
+  '介紹就讀': '#65A30D',
+  '其他': '#6B7280'
+};
+
 const roModal = document.getElementById('readonlyActivityModal');
 const closeRoModalBtn = document.getElementById('closeReadonlyActivityModal');
+
+function closeReadonlyActivity() {
+  if (!roModal) return;
+  roModal.classList.add('hidden');
+  roModal.classList.remove('flex');
+}
+
+if (closeRoModalBtn) {
+  closeRoModalBtn.addEventListener('click', closeReadonlyActivity);
+}
+if (roModal) {
+  roModal.addEventListener('click', function (e) {
+    if (e.target === roModal) closeReadonlyActivity();
+  });
+}
 
 function formatPeopleList(val) {
   if (Array.isArray(val)) return val.filter(Boolean).join('、') || '無';
@@ -2638,14 +2678,18 @@ function countPeople(val, fallbackCount) {
 
 function showReadonlyActivity(act) {
   if (!act || !roModal) return;
+  const cat = act.category || act.type || '其他';
   const expectedCount = countPeople(act.expected, act.expectedCount);
   const actualCount = countPeople(act.actual, act.actualCount);
 
-  document.getElementById('roActBadge').textContent = act.category || act.type || '招生活動';
+  const badge = document.getElementById('roActBadge');
+  badge.textContent = cat;
+  badge.style.backgroundColor = RO_CAT_COLORS[cat] || '#6B7280';
+
   document.getElementById('roActTitle').textContent = act.title || act.name || '';
   document.getElementById('roActDate').textContent = act.date || '';
   document.getElementById('roActLocation').textContent = act.location || act.place || '';
-  document.getElementById('roActStaff').textContent = formatPeopleList(act.staff || act.members);
+  document.getElementById('roActNote').textContent = act.note || '無';
   document.getElementById('roActSummary').textContent =
     '預計參與 ' + expectedCount + ' 人｜實際出席 ' + actualCount + ' 人';
   document.getElementById('roActExpected').textContent = formatPeopleList(act.expected);
@@ -2668,7 +2712,6 @@ window.addEventListener('message', function (e) {
   }
 });
 </script>
-
 <!-- 唯讀活動詳情彈窗 -->
 <div id="readonlyActivityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
   <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg p-6 text-charcoal">
