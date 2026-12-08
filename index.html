@@ -2601,10 +2601,18 @@
         visitDate.valueAsDate = new Date(); // 重置後日期仍維持今日
         oppFields.classList.add('hidden');  // 收合「招生機會」動態欄位
       } catch (err) {
-        status.textContent = '送出失敗，請確認網路連線後再試一次。（' + err.message + '）';
+      status.textContent = '送出失敗，請確認網路連線後再試一次。（' + err.message + '）';
         status.classList.remove('hidden');
         status.classList.add('text-burgundy');
-     <!-- 唯讀活動詳情彈窗 -->
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '送出回報';
+      }
+    });
+  }
+</script>
+
+<!-- 唯讀活動詳情彈窗 -->
 <div id="readonlyActivityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
   <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg p-6 text-charcoal max-h-[86vh] overflow-y-auto">
     <span id="roActBadge" class="inline-block text-xs font-medium px-2.5 py-0.5 rounded text-white mb-2" style="background:#6B7280"></span>
@@ -2712,3 +2720,5 @@ window.addEventListener('message', function (e) {
   }
 });
 </script>
+</body>
+</html>
