@@ -2653,6 +2653,38 @@ const RO_CAT_COLORS = {
 
 const roModal = document.getElementById('readonlyActivityModal');
 const closeRoModalBtn = document.getElementById('closeReadonlyActivityModal');
+  <!-- 唯讀個人參與明細彈窗（對應參與統計點擊姓名） -->
+<div id="readonlyPersonStatsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl p-6 text-charcoal max-h-[86vh] flex flex-col">
+    <div class="mb-4">
+      <h3 id="roPersonTitle" class="text-xl font-bold text-charcoal mb-1"></h3>
+      <p id="roPersonSubtitle" class="text-xs text-warmgray"></p>
+    </div>
+
+    <div class="overflow-y-auto border border-paperline rounded mb-5 flex-1">
+      <table class="w-full text-sm text-left border-collapse">
+        <thead class="sticky top-0 bg-ivory border-b border-paperline text-warmgray text-xs">
+          <tr>
+            <th class="py-2.5 px-3 font-medium">日期</th>
+            <th class="py-2.5 px-3 font-medium">活動名稱</th>
+            <th class="py-2.5 px-3 font-medium">類型</th>
+            <th class="py-2.5 px-3 font-medium">地點</th>
+          </tr>
+        </thead>
+        <tbody id="roPersonTableBody" class="divide-y divide-paperline/70">
+          <!-- 由 JS 動態填入 -->
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <button type="button" id="closeReadonlyPersonStatsModal"
+        class="bg-navy text-white text-sm font-medium px-5 py-2 rounded hover:bg-navylight transition-colors">
+        關閉
+      </button>
+    </div>
+  </div>
+</div>
 
 function closeReadonlyActivity() {
   if (!roModal) return;
@@ -2719,6 +2751,32 @@ window.addEventListener('message', function (e) {
     showReadonlyActivity(e.data.activity || e.data.payload || e.data);
   }
 });
+document.getElementById('roActExpected').textContent = formatPeopleList(act.expected);
+  document.getElementById('roActActual').textContent = formatPeopleList(act.actual);
+
+  roModal.classList.remove('hidden');
+  roModal.classList.add('flex');
+}
+
+// ▼▼▼ 把「新增彈窗控制與 postMessage 接收邏輯」貼在這裡（仍在最後一個 </script> 裡面） ▼▼▼
+
+
+// ▲▲▲ 貼在這裡上方即可 ▲▲▲
+
+window.addEventListener('message', function (e) {
+  if (!e.data) return;
+  if (e.data.type === 'dmActivityHeight') {
+    document.querySelectorAll('iframe.dm-activity-frame').forEach(function (fr) {
+      if (fr.contentWindow === e.source) {
+        fr.style.height = Math.max(560, e.data.height + 24) + 'px';
+      }
+    });
+  } else if (e.data.type === 'openActivityDetail' || e.data.type === 'dmActivityDetail') {
+    showReadonlyActivity(e.data.activity || e.data.payload || e.data);
+  }
+});
 </script>
+</script>
+  
 </body>
 </html>
