@@ -2638,22 +2638,7 @@
   </div>
 </div>
 
-<script>
-// ---- 唯讀活動詳情彈窗控制 ----
-const RO_CAT_COLORS = {
-  '說明會': '#02257F',
-  '入班宣導': '#2F8F45',
-  '博覽會': '#D4A017',
-  '入校參訪': '#7C3AED',
-  '活動設攤': '#9E2A2F',
-  '營隊體驗課程': '#258DC4',
-  '介紹就讀': '#65A30D',
-  '其他': '#6B7280'
-};
-
-const roModal = document.getElementById('readonlyActivityModal');
-const closeRoModalBtn = document.getElementById('closeReadonlyActivityModal');
-  <!-- 唯讀個人參與明細彈窗（對應參與統計點擊姓名） -->
+<!-- 唯讀個人參與明細彈窗（對應參與統計點擊姓名） -->
 <div id="readonlyPersonStatsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
   <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl p-6 text-charcoal max-h-[86vh] flex flex-col">
     <div class="mb-4">
@@ -2685,6 +2670,22 @@ const closeRoModalBtn = document.getElementById('closeReadonlyActivityModal');
     </div>
   </div>
 </div>
+
+<script>
+// ---- 唯讀活動詳情彈窗控制 ----
+const RO_CAT_COLORS = {
+  '說明會': '#02257F',
+  '入班宣導': '#2F8F45',
+  '博覽會': '#D4A017',
+  '入校參訪': '#7C3AED',
+  '活動設攤': '#9E2A2F',
+  '營隊體驗課程': '#258DC4',
+  '介紹就讀': '#65A30D',
+  '其他': '#6B7280'
+};
+
+const roModal = document.getElementById('readonlyActivityModal');
+const closeRoModalBtn = document.getElementById('closeReadonlyActivityModal');
 
 function closeReadonlyActivity() {
   if (!roModal) return;
@@ -2739,29 +2740,77 @@ function showReadonlyActivity(act) {
   roModal.classList.add('flex');
 }
 
-window.addEventListener('message', function (e) {
-  if (!e.data) return;
-  if (e.data.type === 'dmActivityHeight') {
-    document.querySelectorAll('iframe.dm-activity-frame').forEach(function (fr) {
-      if (fr.contentWindow === e.source) {
-        fr.style.height = Math.max(560, e.data.height + 24) + 'px';
-      }
-    });
-  } else if (e.data.type === 'openActivityDetail' || e.data.type === 'dmActivityDetail') {
-    showReadonlyActivity(e.data.activity || e.data.payload || e.data);
-  }
-});
-document.getElementById('roActExpected').textContent = formatPeopleList(act.expected);
-  document.getElementById('roActActual').textContent = formatPeopleList(act.actual);
+// ---- 唯讀個人參與統計詳情彈窗控制 ----
+const roPersonModal = document.getElementById('readonlyPersonStatsModal');
+const closeRoPersonBtn = document.getElementById('closeReadonlyPersonStatsModal');
 
-  roModal.classList.remove('hidden');
-  roModal.classList.add('flex');
+function closeReadonlyPersonStats() {
+  if (!roPersonModal) return;
+  roPersonModal.classList.add('hidden');
+  roPersonModal.classList.remove('flex');
 }
 
-// ▼▼▼ 把「新增彈窗控制與 postMessage 接收邏輯」貼在這裡（仍在最後一個 </script> 裡面） ▼▼▼
+if (closeRoPersonBtn) {
+  closeRoPersonBtn.addEventListener('click', closeReadonlyPersonStats);
+}
+if (roPersonModal) {
+  roPersonModal.addEventListener('click', function (e) {
+    if (e.target === roPersonModal) closeReadonlyPersonStats();
+  });
+}
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
-// ▲▲▲ 貼在這裡上方即可 ▲▲▲
+function showReadonlyPersonStats(data) {
+  if (!data || !roPersonModal) return;
+
+  const name = data.name || '';
+  const staffId = data.staffId || data.id || '';
+  const dept = data.department || data.dept || '';
+  const year = data.academicYear || data.year || '115';
+  const records = Array.isArray(data.records)
+    ? data.records
+    : (Array.isArray(data.activities) ? data.activities : []);
+  const totalCount = typeof data.count === 'number' ? data.count : records.length;
+
+  document.getElementById('roPersonTitle').textContent =
+    staffId ? `${name}（${staffId}）` : name;
+
+  const deptPrefix = dept ? `${dept}｜` : '';
+  document.getElementById('roPersonSubtitle').textContent =
+    `${deptPrefix}${year} 學年度已參與活動 ${totalCount} 次`;
+
+  const tbody = document.getElementById('roPersonTableBody');
+  if (records.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-warmgray text-xs">尚無參與紀錄</td></tr>';
+  } else {
+    tbody.innerHTML = records.map(function (item) {
+      const cat = item.category || item.type || '其他';
+      const badgeColor = RO_CAT_COLORS[cat] || '#6B7280';
+      return `
+        <tr class="hover:bg-ivory/50">
+          <td class="py-2.5 px-3 whitespace-nowrap text-charcoal">${escapeHtml(item.date)}</td>
+          <td class="py-2.5 px-3 text-charcoal">${escapeHtml(item.title || item.name)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <span class="inline-block text-xs font-medium px-2 py-0.5 rounded text-white" style="background:${badgeColor}">
+              ${escapeHtml(cat)}
+            </span>
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap text-charcoal">${escapeHtml(item.location || item.place)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  roPersonModal.classList.remove('hidden');
+  roPersonModal.classList.add('flex');
+}
 
 window.addEventListener('message', function (e) {
   if (!e.data) return;
@@ -2773,10 +2822,10 @@ window.addEventListener('message', function (e) {
     });
   } else if (e.data.type === 'openActivityDetail' || e.data.type === 'dmActivityDetail') {
     showReadonlyActivity(e.data.activity || e.data.payload || e.data);
+  } else if (e.data.type === 'openPersonStats' || e.data.type === 'dmPersonStats') {
+    showReadonlyPersonStats(e.data.person || e.data.payload || e.data);
   }
 });
 </script>
-</script>
-  
 </body>
 </html>
